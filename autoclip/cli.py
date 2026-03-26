@@ -5,6 +5,9 @@ from pathlib import Path
 from typing import Optional
 
 import typer
+from dotenv import load_dotenv
+
+load_dotenv()
 
 from autoclip import __version__
 from autoclip.analyzer import analyze_video
@@ -79,28 +82,19 @@ def process(
             buffer_sec=cfg["clips"]["buffer_sec"],
         )
 
-        # Transcribe
-        transcribe_clip(
-            clip_path=clip_video,
-            output_srt=clip_srt,
-            model_size=cfg["transcription"]["model"],
-            language=cfg["transcription"]["language"],
-        )
-
         # Write metadata
         meta = {
             "source_video": str(video_path),
             "highlight": h.model_dump(),
             "clip_video": clip_video,
-            "clip_srt": clip_srt,
         }
         Path(clip_meta).write_text(json.dumps(meta, indent=2), encoding="utf-8")
 
         results.append(clip_name)
-        typer.echo(f"  \u2713 {clip_name}: {h.title}")
+        typer.echo(f"  [done] {clip_name}: {h.title}")
 
     typer.echo(f"\n=== Done! {len(results)} clips saved to {output_dir} ===")
-    typer.echo("Import the .mp4 + .srt files into CapCut to add styled captions.")
+    typer.echo("Import clips into Descript for captions.")
 
 
 @app.command()
