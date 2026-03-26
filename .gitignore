@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+dist/
+*.egg-info/
+output/
+*.mp4
+*.mov
+*.avi
+*.srt
+!tests/fixtures/*
+.env
