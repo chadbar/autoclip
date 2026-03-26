@@ -43,3 +43,38 @@ def test_clip_result():
     )
     assert cr.index == 1
     assert cr.video_path == "output/clip_01.mp4"
+
+
+from autoclip.config import load_config
+
+
+def test_load_config_from_file(tmp_path):
+    config_file = tmp_path / "autoclip.yaml"
+    config_file.write_text(
+        "gemini:\n"
+        "  model: gemini-2.0-flash\n"
+        "  api_key_env: GEMINI_API_KEY\n"
+        "clips:\n"
+        "  count: 3\n"
+        "  min_length_sec: 20\n"
+        "  max_length_sec: 60\n"
+        "  buffer_sec: 2.0\n"
+        "transcription:\n"
+        "  engine: faster-whisper\n"
+        "  model: base\n"
+        "  language: en\n"
+        "output:\n"
+        "  format: mp4\n"
+        "  subtitle_format: srt\n"
+        "  video_codec: h264\n"
+        "  resolution: 1080p\n"
+    )
+    cfg = load_config(config_file)
+    assert cfg["clips"]["count"] == 3
+    assert cfg["clips"]["buffer_sec"] == 2.0
+
+
+def test_load_config_defaults():
+    cfg = load_config(None)
+    assert cfg["clips"]["count"] == 4
+    assert cfg["transcription"]["engine"] == "faster-whisper"
